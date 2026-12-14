@@ -1,0 +1,269 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tiny Mind | Train a Neural Language Model in Your Browser</title><meta name="description" content="Train a tiny language model on your own text. Watch next-token probabilities change, inspect 12 neurons and switch one off to test its influence. Runs locally."><meta name="author" content="Swetlana AI">
+<link rel="canonical" href="https://swetlana-ai.github.io/tiny-mind/"><meta property="og:url" content="https://swetlana-ai.github.io/tiny-mind/"><meta property="og:type" content="website"><meta property="og:title" content="Tiny Mind | Train a Neural Language Model in Your Browser"><meta property="og:description" content="Train a tiny language model on your own text. Watch next-token probabilities change, inspect 12 neurons and switch one off to test its influence. Runs locally."><meta property="og:image" content="https://swetlana-ai.github.io/tiny-mind/preview.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Tiny Mind | Train a Neural Language Model in Your Browser"><meta name="twitter:description" content="Train a tiny language model on your own text. Watch next-token probabilities change, inspect 12 neurons and switch one off to test its influence. Runs locally."><meta name="twitter:image" content="https://swetlana-ai.github.io/tiny-mind/preview.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101117;color:#efeff6;font:15px/1.5 system-ui,sans-serif;--mint:#81e7c2;--dim:#a6a8bb;--line:#333441;--purple:#bbb0ff}main{max-width:1210px;margin:auto;padding:30px 28px}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:clamp(36px,5vw,56px);letter-spacing:-.06em;line-height:1.15;font-weight:600}h1 span,b,.green,a{color:var(--mint)}h2{font-size:18px;font-weight:550;letter-spacing:-.02em}p,footer,small{color:var(--dim);font-size:14px}header p{margin:7px 0 20px;font-size:16px}.tag,label,.labels,.num{font:12px/1.5 ui-monospace,monospace;letter-spacing:.07em;color:var(--dim);text-transform:uppercase}.tag{color:var(--mint)}.grid{display:grid;grid-template-columns: minmax(270px,29%) 1fr;gap:16px}section,details{border:1px solid #30313d;border-radius:20px;background:#191a23;padding:21px;min-width:0}.num{color:var(--purple);margin-right:9px}button,select,input,textarea{font:inherit;color:inherit;background:#262733;border:1px solid #414350;border-radius:10px;padding:10px 13px;min-width:0}button,select{cursor:pointer;font-size:14px;font-weight:550}button:hover,select:hover{border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus,textarea:focus{outline:2px solid var(--purple)}.primary{color:#10251f;background:var(--mint);border-color:transparent}.primary:hover{background:#aaf3d9}textarea,input[type=text]{background:#12131b;width:100%}textarea{resize:vertical;font:14px/1.65 ui-monospace,monospace;height:235px;display:block;margin:10px 0}select{width:100%;margin-top:16px}#load{width:100%;margin:12px 0 0}.hint{margin-top:14px}#state{color:var(--purple)}.labels{display:grid;grid-template-columns:31% 32% 37%;margin:21px 0 0;text-align:center}.labels :first-child{text-align:left}.labels :last-child{text-align:right}#graph{width:100%;display:block;height:290px;background:radial-gradient(ellipse at 47% 50%,#28233e55,transparent 70%)}.legend{font-size:12px;color:var(--dim);text-align:center;margin:3px 0 17px}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin:0 6px 0 12px}.training{border-top:1px solid var(--line);padding-top:15px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}input[type=range]{accent-color:var(--mint);width:100%;padding:0;margin:6px 0;cursor:pointer}#curve{height:36px;width:95px;display:block}.controls{display:flex;gap:6px}.controls button{padding:10px 12px}#train{min-width:92px}.below,details{margin-top:16px}.prompt{display:flex;gap:8px;margin:15px 0 8px;flex-wrap:wrap}.prompt input{flex:1 1 190px}.temp{display:flex;align-items:center;gap:10px}.temp input{max-width:105px}#sample{font:25px/1.5 Georgia,serif;overflow-wrap:anywhere;margin-top:12px}#sample span{color:var(--mint)}#note,#info{overflow-wrap:anywhere}#info{font-size:13px}summary{cursor:pointer;color:var(--purple)}details p{margin-top:12px;max-width:85ch}footer{margin:20px 2px;font-size:13px}a{text-decoration:none}a:hover{text-decoration:underline}
+@media(max-width:900px){.grid{grid-template-columns:1fr}textarea{height:128px}.training{grid-template-columns:1fr auto}.controls{grid-column:1/-1}.controls button{flex:1}main{padding:18px 12px}section{padding:15px}.labels{font-size:10px}header .tag{display:none}#graph{height:265px}.legend{font-size:11px}.prompt input{flex-basis:100%}}
+#info{margin-top:9px}#open{padding:5px 9px}#data{height:185px}#tip,#note{font-size:13px}#mix{width:auto;margin:0}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:10px}article{padding:15px;background:#12131b;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;overflow-wrap:anywhere}article button{padding:5px 9px}#status{margin:10px 0;color:var(--purple)}#remix p{margin-top:10px}#help{overflow-wrap:anywhere}#short{padding:5px 8px}#remix{scroll-margin:15px}@media(max-width:900px){#data{height:115px}}
+#units,.panes{display:grid;gap:7px;margin:14px 0;grid-template-columns:repeat(12,minmax(0,1fr))}
+#units button{padding:7px 0;font:13px monospace;background:#12131b}#units button[aria-pressed=true]{border-color:#c5b8ff;background:#353049}#units span{display:block;color:#b9b9cd;font-size:11px;margin-bottom:5px}
+.panes{grid-template-columns:1fr 1fr 1fr;gap:12px}.panes>div{background:#12131b;padding:14px;border-radius:12px;min-width:0}.panes .row{margin-top:5px;flex-wrap:nowrap;font-size:14px;font-variant-numeric:tabular-nums}.panes .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.panes strong{white-space:nowrap;font-weight:500}.panes label{display:block;margin-bottom:10px;color:var(--purple)}#mute[aria-pressed=true]{color:#ffb4a7;border-color:#ff9286}#guide{margin-top:6px;overflow-wrap:anywhere}#graph{height:308px}#scope{scroll-margin:10px}
+@media(max-width:820px){#units{grid-template-columns:repeat(6,1fr)}.panes{grid-template-columns:1fr}}
+</style>
+<main><header><div><h1>Tiny Mind<span>.</span></h1><p>Give it a world of words. Watch it learn what comes next.</p></div><div class="tag">● &nbsp; Local neural network</div></header>
+<div class="grid"><section><h2><span class="num">01</span>Training text</h2>
+<select id="preset" aria-label="Training world"><option>Moonlight · poetry</option><option>Daylight · astronomy</option><option>The cat experiment</option><option>My own text</option><option>Corporate surrealism</option></select>
+<textarea id="data" aria-label="Training text" spellcheck="false"  placeholder="Paste a few sentences here…"></textarea>
+<div class="row"><button id="open">Import text</button><small>.txt · .md</small></div><input hidden type="file" id="file" accept=".txt,.md,text/plain,text/markdown">
+<label for="capacity" style="display:block;margin-top:12px">Corpus capacity</label><select id="capacity" style="margin:5px 0;width:100%;font-size:13px"><option>Standard · 12k / 2.5k</option><option>Large · 50k / 5k</option><option>Experimental · 100k / 10k</option></select><p style="font-size:12px">Total tokens / distinct tokens. Try +1 pass first to measure speed.</p><p id="info" role="status"></p><button id="load">Start over with this text</button><p style="font-size:12px;margin-top:8px"><a href="#remix">Remix up to 100,000 tokens ↓</a></p>
+<p class="hint" id="tip"></p></section>
+<section><div class="row"><h2><span class="num">02</span>Inside the network</h2><span class="tag" id="state"></span></div>
+<div class="labels"><span>Context</span><span>Tap a unit ↓</span><span>Next token</span></div>
+<canvas id="graph" role="img" aria-label="Neural contributions and next token probabilities"></canvas>
+<div class="legend"><i style="background:#81e7c2"></i>Raises score<i style="background:#ff9286"></i>Lowers score &nbsp; · &nbsp; Thicker lines mean larger contributions</div>
+<div class="training"><div class="controls"><button id="train" class="primary">▶ Train</button><button id="step">+1 pass</button><button id="reset" title="Rewind to the beginning" aria-label="Rewind to start">↺</button></div>
+<div><div class="row"><label for="time" id="epoch"></label><small>Rewind</small></div><input id="time" type="range" min="0" max="60" value="0" aria-label="Training pass"></div>
+<div><small id="loss"></small><canvas id="curve" aria-label="Training loss over time"></canvas></div></div>
+<p id="runtime" style="font-size:13px;color:#81e7c2;margin-top:5px"></p><p id="activeText" style="font-size:12px;overflow-wrap:anywhere"></p><p id="note" aria-live="polite"></p></section></div>
+<section class="below" id="scope"><div class="row"><h2><span class="num">02b</span>Inside unit <span id="number"></span></h2><button id="mute" aria-pressed="false"></button></div>
+<p id="guide"></p><div id="units" aria-label="Hidden unit activations"></div>
+<div class="panes"><div><label>How it adds up</label><div id="inputs"></div></div><div><label>Biggest shifts · on → off</label><div id="shifts"></div></div><div><label>Training contexts · high &amp; low</label><div id="extremes"></div></div></div>
+<p>Each unit combines the two inputs with a learned bias. A function called tanh squeezes the sum between −1 and +1. The unit sends that number to every possible next token through a different weight. Switching it off sends zero instead. Training always uses all 12 units.</p></section>
+<section class="below"><div class="row"><h2><span class="num">03</span>Try a sentence</h2><div class="temp"><label for="temp" id="tlabel">Temperature 1.0</label><input id="temp" type="range" min=".2" max="2" step=".1" value="1"></div></div>
+<div class="prompt"><input type="text" id="prompt" aria-label="Sentence beginning" maxlength="350"><button id="next" class="primary">Next token →</button><button id="more">Generate 12</button><button id="clear">Clear output</button></div>
+<p id="help"></p><div id="sample"></div></section>
+<section class="below" id="remix"><div class="row"><h2><span class="num">04</span>Post generator</h2><div class="row"><select id="mix" aria-label="Remix style"><option>Loose · 1 token</option><option>Balanced · 1–2 tokens</option><option>Faithful · 2 tokens</option></select><button class="primary" id="roll">Remix posts ↻</button></div></div>
+<p>A separate Markov generator uses the text in the editor immediately. It samples what followed the last word or pair in your text. Shorter matches allow stranger jumps. Try Corporate surrealism, or paste your own posts, one per line.</p>
+<p id="status" role="status"></p><div id="cards"></div>
+<small>Up to 280 characters each. Check before sharing. Even a remix can contain long passages from the source.</small></section>
+<details><summary>What’s actually learning here?</summary>
+<p><b>Try a controlled experiment.</b> Train Moonlight, then try Daylight with the same opening, “the moon”. Both worlds start with the same random seed. Each builds its own vocabulary. Watch which verbs become plausible. Repetition changes how often a pattern gets to teach the network.</p>
+<p><b>One pass</b> visits each next-token example once in shuffled order. For “the moon dreams”, the model sees “the moon”, guesses a distribution, and gets a correction based on the probability it gave “dreams”. Backpropagation tells it how to adjust its weights. Loss is average negative log probability on the training text at temperature 1. For more than 512 examples, the chart estimates loss using 512 evenly spaced examples. Every example still trains the model. Lower means a better fit to that text. It can also mean memorization.</p>
+<p><b>Reading the wires.</b> Each of the last two tokens has eight learned numbers. Each left line sums their weighted contribution to one hidden unit before its tanh activation. Green dots have positive activation, salmon dots negative. Greater saturation means a larger absolute value. Wire colors show contributions to the receiving unit or score. Each right line shows that activation multiplied by its output weight. Biases are omitted. The five highest probabilities appear after softmax. A positive contribution raises a raw score. Other scores also affect the final percentage.</p>
+<p><b>Writing is a separate operation.</b> A token is sampled, added to the context and fed back in. Higher temperature flattens the odds. Choosing a word by clicking its bar overrides sampling. Neither action teaches the model. Text is lowercased, punctuation is separate, and each line starts with two start markers. The end marker stops generation.</p>
+<p><b>Where the analogy ends.</b> This is a tiny feed-forward language model. Modern LLMs use much longer contexts and typically transformer attention. Here you can inspect every calculation and still have to investigate what a particular hidden unit has learned. Nothing assigns a unit the job of recognizing poetry or astronomy.</p></details>
+<footer><span>Tiny Mind · by <a href="https://swetlanaai.com/">Swetlana AI</a></span><span>Runs offline · Reloading resets the experiment</span></footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),worlds=[
+'the moon dreams of water.\nthe sea dreams of stars.\nthe moon sings to the sea.\nthe sea sings to the moon.\nthe moon dreams of silence.\nthe night dreams of you.\nthe stars sing to the night.\nthe moon dreams of you.',
+'the moon orbits the earth.\nthe earth orbits the sun.\nthe moon reflects sunlight.\nthe moon orbits once a month.\nthe earth reflects sunlight.\nthe moon has craters.\nthe moon orbits our planet.\nthe sun lights the moon.',
+'the cat eats fish.\nthe dog eats meat.\nthe cat likes milk.\nthe dog likes bones.\nthe cat eats fish.\nthe dog eats meat.\nthe cat eats cake.','','the committee has decided to cancel gravity.\nthe committee has decided to promote the office cat.\nthe office cat has decided to work from home.\nour investors demand a better moon.\nour investors demand a full investigation.\nthe moon has decided to resign.\nwe need a better plan.\nwe need a full investigation into the office cat.\nplease send the committee a better moon.\nplease send the office cat to the moon.\nthe investigation has found no evidence of gravity.'];
+const tokens=s=>s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*|[^\s]/gu)||[];
+let vocab,V,examples,W,seed,historyList,pass,playing,writing,added=[],topFive=[],hits=[],source,mode,ended=false;
+const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+const arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)),zeros=n=>new Float64Array(n);
+function fresh(){
+ seed=72;let matrix=(n,s)=>Float64Array.from(arr(n,()=>s*(rand()*2-1)));
+ W=[matrix((V+2)*8,.35),matrix(192,.42),zeros(12),matrix(V*12,.35),zeros(V)]
+}
+function run(a,b,temp=1,target=-1,rate=0,skip=-1){
+ const [E,A,B,C,D]=W,h=zeros(12),left=zeros(24),p=D.slice();
+ for(let j=0;j<12;j++){
+ for(let k=0;k<8;k++){left[j]+=E[a*8+k]*A[j*16+k];left[j+12]+=E[b*8+k]*A[j*16+8+k]}
+ h[j]=Math.tanh(B[j]+left[j]+left[j+12])}
+ if(skip>=0)h[skip]=0;
+ for(let i=0;i<V;i++)for(let j=0;j<12;j++)p[i]+=C[i*12+j]*h[j];
+ let max=-Infinity,sum=0;for(let i=0;i<V;i++)if(p[i]>max)max=p[i];for(let i=0;i<V;i++)sum+=p[i]=Math.exp((p[i]-max)/temp);
+ for(let i=0;i<V;i++)p[i]/=sum;
+ if(rate){
+ let dh=zeros(12),de=zeros(16);
+ for(let i=0;i<V;i++){let g=rate*(p[i]-(i===target));D[i]-=g;
+ for(let j=0;j<12;j++){dh[j]+=C[i*12+j]*g;C[i*12+j]-=g*h[j]}}
+ for(let j=0;j<12;j++){let g=dh[j]*(1-h[j]*h[j]);B[j]-=g;
+ for(let k=0;k<16;k++){de[k]+=g*A[j*16+k];A[j*16+k]-=g*E[(k<8?a:b)*8+k%8]}}
+ for(let k=0;k<16;k++)E[(k<8?a:b)*8+k%8]-=de[k]
+ }
+ return {h,left,p}
+}
+
+function tooBig(n,u){let [a,b]=[[12000,2500],[50000,5000],[100000,10000]][$('capacity').selectedIndex];return n>a||u>b}
+function reason(n,u){return n>100000||u>10000?'Above maximum. Shorten text or reduce vocabulary.':'Choose a higher capacity or shorten text.'}
+function duration(ms){return ms<1000?Math.round(ms)+' ms':ms<60000?(ms/1000).toFixed(1)+' s':(ms/60000).toFixed(1)+' min'}
+let began;
+function report(i,n){let elapsed=performance.now()-began;$('runtime').textContent=i===n?'Last training pass · '+duration(elapsed):'Pass '+(pass+1)+' · '+Math.floor(100*i/n)+'% · about '+duration(elapsed*(n/i-1))+' left in this pass'}
+function record(){
+ let loss=0,n=Math.min(512,examples.length);for(let k=0;k<n;k++){let [a,b,t]=examples[Math.floor(k*examples.length/n)];loss-=Math.log(run(a,b).p[t])}
+ historyList.push({weights:W.map(x=>x.slice()),loss:loss/n})
+}
+let job=0,busy=false;
+async function advance(){
+ if(busy||pass===60)return;
+ if(pass+1===historyList.length){
+ const ticket=++job,oldSeed=seed;busy=true;$('train').textContent='Ⅱ Pause';$('step').disabled=true;
+ let order=examples.slice();for(let i=order.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ let future=seed;seed=oldSeed;let active=W.map(x=>x.slice()),last=performance.now(),index=0;began=last;
+ for(let [a,b,t] of order){
+ let saved=W;W=active;run(a,b,1,t,.105/(1+pass*.025));W=saved;
+ if(++index%32===0&&performance.now()-last>22){report(index,order.length);
+ $('state').textContent='Pass '+(pass+1)+' · '+Math.floor(100*index/order.length)+'%';
+ await new Promise(resolve=>setTimeout(resolve,5));if(ticket!==job)return;last=performance.now()
+ }}
+ seed=future;W=active;report(index,index);record();busy=false
+ }
+ seek(pass+1);if(pass===60)stop()
+}
+function seek(n){pass=n;W=historyList[n].weights.map(x=>x.slice());$('time').max=Math.max(1,historyList.length-1);$('time').disabled=historyList.length===1;$('time').value=n;render()}
+function stop(){job++;if(busy)$('runtime').textContent='Paused · incomplete pass discarded.';busy=false;clearInterval(playing);playing=null;$('train').textContent=pass===60?'▶ Replay':'▶ Train'}
+function halt(){clearInterval(writing);writing=null;$('more').textContent='Generate 12'}
+function build(){
+ stop();halt();if(historyList)render();draft();if($('data').value.length>1200000)return;let lines=$('data').value.split(/\n/).map(tokens).filter(l=>l.length),all=lines.flat(),words=[...new Set(all)];
+ if(!all.length||tooBig(all.length,words.length)){$('info').textContent+=' · Network unchanged.';return}
+ $('runtime').textContent='';$('activeText').textContent='Active model · '+all.length.toLocaleString()+' tokens · “'+$('data').value.trim().slice(0,32)+'…”';
+ muted=false;source=$('data').value;mode=$('preset').selectedIndex;vocab=[...words,'〈end〉','〈start〉','〈?〉'];V=words.length+1;examples=[];
+ let lookup=new Map(words.map((w,i)=>[w,i]));for(let line of lines){let a=V,b=V;for(let t of [...line.map(w=>lookup.get(w)),V-1]){examples.push([a,b,t]);a=b;b=t}}
+ fresh();historyList=[];record();added=[];ended=false;$('prompt').value=lines[0].slice(0,Math.min(2,Math.max(0,lines[0].length-1))).join(' ');
+ $('info').textContent=all.length+' tokens · '+words.length+' distinct · '+W.reduce((s,x)=>s+x.length,0)+' parameters';
+ $('tip').textContent=['Train, then switch to Daylight. What follows “the moon” in each world?','Same opening, different world. Compare the verbs with Moonlight.','Try “cat eats”. Add more lines with cake and retrain. Can you flip the favorite?','Repeat a phrase with different endings. See how the odds change.','Try the Post generator below to give the committee a new agenda.'][mode];seek(0);stop()
+}
+function context(){return [...tokens($('prompt').value),...added]}
+function add(i){if(ended)return;if(i===V-1){ended=true;halt()}else added.push(vocab[i]);render()}
+function sample(){let r=Math.random(),p=current.p;for(let i=0;i<V;i++)if((r-=p[i])<=0)return add(i);add(V-1)}
+let current,ids;
+function render(){
+ if(!playing&&!busy)$('train').textContent=pass===60?'▶ Replay':'▶ Train';let ctx=context();ids=[V,V,...ctx.slice(-2).map(w=>{let i=vocab.indexOf(w);return i<0?V+1:i})].slice(-2);
+ full=run(...ids,+$('temp').value);off=run(...ids,+$('temp').value,-1,0,unit);current=muted?off:full;inspect();topFive=arr(V,i=>i).sort((a,b)=>current.p[b]-current.p[a]).slice(0,5);
+ $('state').textContent=pass===0?'Untrained':playing&&pass<60?'● Training':pass===60?'Trained':'Paused';
+ $('epoch').textContent='Pass '+pass;$('loss').textContent='Loss '+historyList[pass].loss.toFixed(2);$('step').disabled=busy||pass===60;
+ $('note').textContent=pass===0?'Press Train to watch the guesses change. One pass reads every line once.':'The model has read '+examples.length*pass+' examples, counting repeats. Drag the slider to revisit earlier guesses.';
+ $('tlabel').textContent='Temperature '+Number($('temp').value).toFixed(1);
+ $('help').textContent=ended?'End of line. Clear output to try again.':ids.includes(V+1)?'Unseen in training: '+ctx.slice(-2).filter(w=>!vocab.includes(w)).join(', ')+'. Each uses the same 〈?〉 vector. Only the last two tokens count.':'Edit the opening or click a prediction above. Only the last two tokens count.';
+ $('sample').textContent=$('prompt').value;let s=document.createElement('span');s.textContent=added.map(w=>(/^[.,?!:;]$/.test(w)?'':' ')+w).join('')+(ended?' ↵':'');$('sample').append(s);
+ $('next').disabled=$('more').disabled=ended;draw()
+}
+function canvas(id){
+ let el=$(id),w=el.clientWidth,h=el.clientHeight,d=devicePixelRatio;el.width=w*d;el.height=h*d;let c=el.getContext('2d');c.scale(d,d);return [c,w,h]
+}
+function draw(){
+ let [c,w,h]=canvas('graph'),x1=w*.22,x2=w*.465,x3=w*.68,ys=[h*.32,h*.68],ym=arr(12,i=>13+(h-26)*i/11),yo=topFive.map((_,i)=>h*(i+.5)/topFive.length),{left,p,h:act}=current;
+ function wire(x,y,u,v,z){if(z===0)return;
+ let t=Math.min(1,Math.abs(z));c.beginPath();c.moveTo(x,y);c.bezierCurveTo((x+u)/2,y,(x+u)/2,v,u,v);c.strokeStyle=z>0?'#81e7c2':'#ff9286';c.globalAlpha=.12+.7*t;c.lineWidth=.55+t*2.7;c.stroke();c.globalAlpha=1
+ }
+ function box(x,y,a,b,r,color){c.beginPath();c.roundRect(x,y,a,b,r);c.fillStyle=color;c.fill()}
+ function label(word,x,y,width,align='left',color='#f1efff'){
+ c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.font=(w<480?'12':'15')+'px system-ui';let t=Array.from(word);while(t.length>1&&c.measureText(t.join('')+'…').width>width)t.pop();c.fillText(t.join('')+(t.length<Array.from(word).length?'…':''),x,y,width)}
+ ym.forEach((y,j)=>{c.save();if(j===unit){c.shadowColor="#cec0ff";c.shadowBlur=4}ys.forEach((v,k)=>wire(x1,v,x2,y,left[j+12*k]));topFive.forEach((i,k)=>wire(x2,y,x3,yo[k],act[j]*W[3][i*12+j]));c.restore()});
+ ys.forEach((y,i)=>{box(0,y-18,x1,36,9,'#323044');label(ids[i]===V+1?context().slice(-2)[i+Math.min(0,context().length-2)]+' ?':vocab[ids[i]],x1/2,y,x1-8,'center',ids[i]===V+1?'#ffb299':'#d6ceff')});
+ nodes=ym.map(y=>[x2,y]);
+ ym.forEach((y,j)=>{
+ c.beginPath();c.arc(x2,y,10,0,Math.PI*2);c.fillStyle='#191a23';c.fill();
+ c.fillStyle=tint(act[j]);c.globalAlpha=.08+.72*Math.abs(act[j]);c.fill();c.globalAlpha=1;
+ c.strokeStyle=j===unit?'#efeaff':'#787490';c.lineWidth=j===unit?2:1;c.stroke();
+ c.fillStyle=Math.abs(act[j])>.67?'#101117':'#fff';c.font='bold 11px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(j===unit&&muted?'×':String(j+1),x2,y+.5)
+ });
+ hits=[];let desc=[];
+ topFive.forEach((i,k)=>{let y=yo[k],l=x3+6,r=w-l,percent=(100*p[i]).toFixed(1)+'%';hits.push([y,i,x3]);desc.push(vocab[i]+' '+percent);
+ box(l,y+9,r,5,2,'#363746');box(l,y+9,r*p[i],5,2,k?'#a298d9':'#81e7c2');label(vocab[i],l,y-6,r-(w<480?43:60));label(percent,w,y-6,w<480?40:58,'right',k?'#c6c6d6':'#81e7c2')});
+ $('graph').setAttribute('aria-label',ids.map(i=>vocab[i]).join(' ')+' → '+desc.join(', '));
+ let [g,a,b]=canvas('curve'),losses=historyList.map(x=>x.loss),max=Math.max(...losses),px=i=>2+(a-4)*i/Math.max(1,losses.length-1),py=i=>b-3-(b-6)*losses[i]/max;
+ g.strokeStyle='#81e7c2';g.lineWidth=1.6;g.beginPath();losses.forEach((_,i)=>g.lineTo(px(i),py(i)));g.stroke();g.beginPath();g.arc(px(pass),py(pass),3,0,7);g.fillStyle='#fff';g.fill()
+}
+function hit(e){return hits.find(([y,i,x])=>e.offsetX>=x&&Math.abs(e.offsetY-y)<24)}
+$('graph').onmousemove=e=>{let j=nodeAt(e);if(j>=0){$('graph').style.cursor='pointer';$('graph').title='Unit '+(j+1)+' · '+signed(full.h[j]);return}let v=hit(e);$('graph').style.cursor=v&&!ended?'pointer':'default';$('graph').title=v?vocab[v[1]]:''};
+$('graph').onclick=e=>{let j=nodeAt(e);if(j>=0){choose(j);$('scope').scrollIntoView({block:'nearest'});return}let v=hit(e);if(v){halt();add(v[1])}};
+$('train').onclick=()=>{if(playing||busy){stop();render();return}if(source!==$('data').value){build();if(source!==$('data').value)return}if(pass===60)seek(0);playing=setInterval(advance,145);$('train').textContent='Ⅱ Pause';advance()};
+$('step').onclick=()=>{stop();if(source!==$('data').value){build();if(source!==$('data').value)return}advance()};$('reset').onclick=()=>{seek(0);stop();render()};
+$('time').oninput=e=>{seek(+e.target.value);stop();render()};
+$('temp').oninput=render;
+$('prompt').oninput=$('clear').onclick=()=>{halt();ended=false;added=[];render()};
+$('next').onclick=()=>{halt();sample()};
+$('more').onclick=()=>{if(writing)return halt();let n=0;$('more').textContent='Stop';writing=setInterval(()=>{sample();if(++n===12)halt()},220)};
+$('load').onclick=build;
+$('data').oninput=()=>{$('preset').selectedIndex=3;worlds[3]=$('data').value;draft()};
+$('preset').onchange=()=>{let n=$('preset').selectedIndex;$('data').value=worlds[n];if(n===3&&!worlds[n]){stop();halt();render();$('info').textContent='Paste text, then start over to replace the current model.';$('data').focus()}else build()};
+$('data').onpaste=e=>{
+ const raw=e.clipboardData?.getData('text/plain');if(!raw||raw.length<10000)return;
+ e.preventDefault();const el=e.target;
+ el.setRangeText(raw,el.selectionStart,el.selectionEnd,'end');el.oninput()
+};
+function draft(){
+ $('data').wrap=$('data').value.length>30000?'off':'soft';
+ $('cards').replaceChildren();$('status').textContent='';
+ let str=$('data').value;
+ if(str.length>1200000){$('info').textContent='Over 1.2 million characters. Shorten the text to use either tool.';return}
+ let t=tokens(str),n=t.length,u=new Set(t).size;
+ $('info').textContent=n?n.toLocaleString()+' tokens · '+u.toLocaleString()+' distinct · '+(n>100000?'Over both limits. Shorten the text.':tooBig(n,u)?reason(n,u)+' Post generator still available.':'Draft ready. Train or +1 pass applies edits and resets history.'):'Paste text or import a file.';
+}
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ if(f.size>4800000){$('info').textContent='File too large. Import a shorter excerpt.';return}
+ try{let raw=await f.text();$('data').value=raw;$('data').oninput()}catch{$('info').textContent='Could not read the file. Try pasting plain text.'}
+};
+$('mix').selectedIndex=1;
+function remix(){
+ let box=$('cards'),status=$('status'),raw=$('data').value;box.replaceChildren();
+ if(raw.length>1200000){status.textContent='Please use up to 1.2 million characters.';return}
+ const lines=raw.split(/\n/).map(tokens).filter(x=>x.length),n=lines.reduce((s,l)=>s+l.length,0);
+ if(!n||n>100000){status.textContent='Use 1 to 100,000 tokens in the editor.';return}
+ const one=new Map(),two=new Map(),starts=[],flat=[],pick=a=>a[Math.floor(Math.random()*a.length)],style=$('mix').selectedIndex;
+ function push(m,k,v){if(!m.has(k))m.set(k,[]);m.get(k).push(v)}
+ for(let line of lines){
+ flat.push(...line,'');for(let i=0;i<line.length;i++){
+ const a=line[i-1]||'',b=line[i],next=line[i+1]||'';
+ if(!a||/[.!?。！？]/u.test(a))starts.push(b);
+ push(one,b,next);push(two,a+' '+b,next)
+ }}
+ const corpus=' '+flat.join(' ')+' ',seen=new Set(),results=[];
+ function join(seq){return seq.join(' ').replace(/ +([.,!?;:%…。！？、)\]}])/gu,'$1').replace(/([({\[“@#]) +/gu,'$1')}
+ for(let attempt=0;attempt<65&&results.filter(r=>!r.same).length<3;attempt++){
+ let seq=[pick(starts)];
+ while(seq.length<80){
+ let b=seq.at(-1),a=seq.at(-2)||'',pair=two.get(a+' '+b);
+ if(/[.!?。！？]/u.test(b)&&seq.length>=4)break;
+ let next=pick(pair&&(style===2||style===1&&Math.random()<.57)?pair:one.get(b));
+ if(!next||join([...seq,next]).length>280)break;
+ seq.push(next)
+ }
+ let post=join(seq);if(post.length>280||seen.has(post)||seq.length<Math.min(n,3))continue;
+ seen.add(post);results.push({post,same:corpus.includes(' '+seq.join(' ')+' ')})
+ }
+ results.sort((a,b)=>a.same-b.same);
+ status.textContent=n.toLocaleString()+' source tokens · '+(results.length?'Matches are checked after lowercasing and tokenization.':'Try longer lines with repeated words.');
+ for(let {post,same} of results.slice(0,3)){
+ let card=document.createElement('article'),body=document.createElement('div'),row=document.createElement('div'),meta=document.createElement('small'),copy=document.createElement('button');
+ body.textContent=post;row.className='row';meta.textContent=(same?'Source match':'New combination')+' · '+post.length+'/280';copy.textContent='Copy';
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(post);copy.textContent='Copied'}catch{let r=document.createRange();r.selectNodeContents(body);let sel=getSelection();sel.removeAllRanges();sel.addRange(r);copy.textContent='Text selected'}};
+ row.append(meta,copy);card.append(body,row);box.append(card)
+ }
+}
+$('roll').onclick=remix;$('mix').onchange=remix;
+
+let nodes=[],unit=0,muted=false,full,off;
+const tint=x=>x>0?'#81e7c2':x<0?'#ff998c':'#bbb0ff',signed=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(2);
+function nodeAt(e){return nodes.findIndex(([x,y])=>Math.abs(x-e.offsetX)<18&&Math.abs(y-e.offsetY)<12)}
+function choose(j){unit=j;muted=false;render()}
+$('mute').onclick=()=>{muted=!muted;render()};
+const buttons=arr(12,j=>{
+ let btn=document.createElement('button'),name=document.createElement('span'),value=document.createElement('div');
+ name.textContent='U'+String(j+1).padStart(2,'0');btn.append(name,value);btn.onclick=()=>choose(j);$('units').append(btn);return btn
+});
+function line(id,name,value,color){
+ let row=document.createElement('div'),word=document.createElement('span'),num=document.createElement('strong');
+ row.className='row';word.textContent=word.title=name;num.textContent=value;num.style.color=color||'#eeeef6';row.append(word,num);$(id).append(row)
+}
+function inspect(){
+ let j=unit,h=full.h[j],B=W[2][j],a=full.left[j],b=full.left[j+12];
+ $('number').textContent=j+1;$('mute').textContent=(muted?'Restore unit ':'Switch off unit ')+(j+1);$('mute').setAttribute('aria-pressed',String(muted));
+ buttons.forEach((el,k)=>{el.setAttribute('aria-pressed',String(j===k));el.lastChild.textContent=muted&&j===k?'OFF':signed(full.h[k]);el.lastChild.style.color=tint(current.h[k])});
+ for(let id of ['inputs','shifts','extremes'])$(id).replaceChildren();
+ for(let [name,n] of [['1 · '+vocab[ids[0]],a],['2 · '+vocab[ids[1]],b],['Bias',B],['Sum',a+b+B],['Activation',h]])line('inputs',name,signed(n),tint(n));
+ const delta=i=>off.p[i]-full.p[i],big=arr(V,i=>i).sort((a,b)=>Math.abs(delta(b))-Math.abs(delta(a))).slice(0,5),pct=x=>(100*x).toFixed(2)+'%';
+ for(let i of big)line('shifts',vocab[i],pct(full.p[i])+' → '+pct(off.p[i]),tint(delta(i)));
+ let best=big[0];
+ $('guide').textContent=(muted?'Unit '+(j+1)+' is off in the graph and generator. ':'Select a numbered dot or a unit below. ')+(delta(best)===0?'Removing this unit has no effect here.':'With this context, removing it '+(delta(best)>0?'raises':'lowers')+' the probability of “'+vocab[best]+'” from '+pct(full.p[best])+' to '+pct(off.p[best])+'.');
+ if(!pass){$('extremes').textContent='The weights are still random. Press Train to see which word pairs produce the highest and lowest activations.';return}
+ let scores=new Map();
+ for(let [l,r] of examples){
+ if(l===V)continue;
+ let key=l*V+r;if(scores.has(key))continue;
+ let left=0,right=0;for(let k=0;k<8;k++){left+=W[0][8*l+k]*W[1][16*j+k];right+=W[0][8*r+k]*W[1][16*j+8+k]}
+ scores.set(key,{l,r,x:Math.tanh(B+left+right)})
+ }
+ let ranked=[...scores.values()].sort((a,b)=>b.x-a.x);
+ for(let {l,r,x} of new Set([...ranked.slice(0,2),...ranked.slice(-2)]))line('extremes',vocab[l]+' '+vocab[r],signed(x),tint(x));
+ if(!ranked.length)$('extremes').textContent='Add lines with at least two tokens.';
+}
+
+$('capacity').onchange=draft;
+window.onresize=draw;$('data').value=worlds[0];build()
+</script></html>
